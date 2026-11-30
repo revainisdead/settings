@@ -44,6 +44,12 @@ do
 
     # Include does contain name (whole word, otherwise .git matches .gitconfig)
     if [[ " $include " == *" $name "* ]]; then
+        # If file is .bashrc, ubuntu inits this file, delete it first
+        if [ $name == ".bashrc" ]; then
+            cecho "\tDefault .bashrc removed."
+            rm -f "$finalpath"
+        fi
+
         # Only copy over if file does not already exist
         if [ ! -f $finalpath ]; then
             cecho "Copying file ${name} to ${finalpath}" green
@@ -75,6 +81,17 @@ for dir in $include_dirs; do
         fi
     fi
 done
+
+# Vim plugins
+mkdir -p ~/.vim/autoload ~/.vim/bundle && curl -LSso ~/.vim/autoload/pathogen.vim https://tpo.pe/pathogen.vi
+
+# copilot cli install
+curl -fsSL https://gh.io/copilot-install | bash
+
+
+
+# TODO Doesn't work even when non-interactive exit is removed.
+# source ~/.bashrc
 
 # Set up pre-commit in project's .git/hooks directory
 # Leverage install-hooks.sh to accomplish that

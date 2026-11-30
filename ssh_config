@@ -7,9 +7,9 @@ Host github.com
     IdentitiesOnly yes
 
 # Personal GitHub account:
-Host github-revainisdead
+Host revainisdead.com
     Hostname github.com
-    IdentityFile ~/.ssh/revainisdead_id_rsa
+    IdentityFile ~/.ssh/id_rsa
     IdentitiesOnly yes
 
 # Gitlab copies: Work account
@@ -24,4 +24,9 @@ Host aws-server
     User ubuntu
     IdentityFile ~/.ssh/revainisdead_id_rsa
     IdentitiesOnly yes
+
+# git remote set-url origin git@revainisdead.com:revainisdead/beginning_days.git
+# git remote set-url origin git@github.com:chall-incyte/some_repo.git
+# ssh -T git@revainisdead.com
+# ssh -T git@github.com
 

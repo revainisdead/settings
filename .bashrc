@@ -61,6 +61,9 @@ create_PS1() {
 
 export PS1="\[\033[38;5;246m\][\u@\h \[\033[1;33m\]\$(parse_git_branch) \[\033[1;30m\]\[\033[0;32m\]\w\[\033[38;5;246m\]]\[\033[38;5;246m\]$\[\033[00m\] "
 
+# Include .local in path for Github copilot cli
+export PATH="/home/christian/.local/bin:$PATH"
+
 # Include local bin in path for vim 9
 export PATH="/usr/local/bin:$PATH"
 
