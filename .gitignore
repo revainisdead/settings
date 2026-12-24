@@ -3,3 +3,7 @@
 *.un~
 
 diffs
+
+# Local only, never commit
+/aws_config
+/tt_config.json

@@ -5,7 +5,7 @@ description: Use this skill when reviewing, writing, or refactoring code to impr
 # Human Readable Code Skill
 
 ## Purpose
-Use this skill when reviewing, writing, or refactoring code to improve human readability.
+When the agent writes code, even code for tests, it should be reviewing, writing, or refactoring code to improve human readability.
 
 The goal is to produce code that another developer can understand quickly without reverse-engineering the intent.
 

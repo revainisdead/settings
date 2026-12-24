@@ -7,11 +7,19 @@ createDirIfDoesNotExist() {
     fi
 }
 
+# Keep hardcoded API tokens out of the repo: only the collected copy is changed,
+# the live file keeps working. Set SK_API_TOKEN when installing on a new machine.
+redactTokens() {
+    sed -i -E 's/Token [0-9a-f]{40}/Token $SK_API_TOKEN/g' "$1"
+}
+
 updateSettings() {
     cp ~/.bashrc ~/bin/settings/
+    redactTokens ~/bin/settings/.bashrc
     cp ~/.vimrc ~/bin/settings/
     cp ~/.gitconfig ~/bin/settings/
     cp ~/.ssh/config ~/bin/settings/ssh_config
+    cp ~/.claude/settings.json ~/bin/settings/claude_settings.json
 
     # Other files included by default in .coplilot, just grab agents
     createDirIfDoesNotExist ~/bin/settings/.copilot/agents

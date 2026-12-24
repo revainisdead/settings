@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Move all relevant dot files from this folder to home ~/
-include=".bashrc .gitconfig .vimrc"
+include=".bashrc .gitconfig .vimrc ssh_config claude_settings.json"
 
 set -e
 pushd $(dirname $0) > /dev/null
@@ -31,10 +31,19 @@ do
         cecho "\tConverting ssh_config to ${newName} in ${destination}" yellow
     fi
 
+    # Special case for moving claude_settings.json to a different target name: settings.json
+    if [ $name == "claude_settings.json" ]; then
+        destination=~/.claude/     # with trailing slash
+        newName="settings.json"
+        mkdir -p "$destination"
+
+        cecho "\tConverting claude_settings.json to ${newName} in ${destination}" yellow
+    fi
+
     finalpath="${destination}${newName}"
 
-    # Include does contain name
-    if [[ $config_files =~ $name ]]; then
+    # Include does contain name (whole word, otherwise .git matches .gitconfig)
+    if [[ " $include " == *" $name "* ]]; then
         # Only copy over if file does not already exist
         if [ ! -f $finalpath ]; then
             cecho "Copying file ${name} to ${finalpath}" green
@@ -73,3 +82,21 @@ done
 # step 1: move install-hooks.sh into .git/hooks
 # cp $SCRIPT_PATH/git-hooks/install-hooks.sh $PROJECT_DIR/.git/hooks
 # step 2: run install-hooks.sh
+
+
+
+install_coc() {
+    # Vim plugin installation
+    pushd ~/.vim/bundle/
+
+    # confirm git connection, ssh key, etc.
+    git clone -b release git@github.com:neoclide/coc.nvim.git
+
+    pushd coc.nvim
+
+    npm i
+
+    popd
+    popd
+}
+install_coc

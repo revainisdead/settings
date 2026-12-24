@@ -102,6 +102,11 @@ set tags=./tags;,tags;
 " autocmd BufRead,BufNewFile *.js setlocal textwidth=90
 " autocmd BufRead,BufNewFile *.coffee set tw=90
 autocmd BufRead,BufNewFile *.json setlocal ft=javascript
+
+autocmd BufRead,BufNewFile *.json setlocal tabstop=2
+autocmd BufRead,BufNewFile *.json setlocal softtabstop=2
+autocmd BufRead,BufNewFile *.json setlocal shiftwidth=2
+
 autocmd BufRead,BufNewFile *.sh colorscheme pablo
 autocmd BufRead,BufNewFile *.js,*.coffee colorscheme desert
 
@@ -245,6 +250,25 @@ imap <silent><script><expr> <C-L> copilot#Accept("\<CR>")
 nnoremap <leader>ap o# <Esc>A
 """ Copilot Settings End
 
+
+""" coc.nvim Settings
+
+inoremap <silent><expr> <cr> pumvisible() ? coc#pum#confirm()
+                              \: "\<C-g>u\<CR>\<c-r>=coc#on_enter()\<CR>"
+
+"This expression seems to be responsible for coc formatting on enter
+inoremap <silent><expr> <cr> "\<C-g>u\<CR>\<c-r>=coc#on_enter()\<CR>"
+
+"This just says autocomplete with the first option if pop up menu is open.
+"If it is not open, just do a regular tab.
+inoremap <silent><expr> <tab> pumvisible() ? coc#pum#confirm() : "\<C-g>u\<tab>"
+
+" fix Ctrl-N for select next auto completion option in menu
+"inoremap <silent><expr> <C-n> coc#pum#visible() ? coc#pum#next(1) : "\<C-n>"
+
+""" coc.nvim Settings End
+
+
 """ Python LSP (Builtin)
 
 "autocmd FileType python call LspStart()
@@ -277,7 +301,7 @@ nnoremap <A-S-0> :b#<CR>
 " Command: `:tabnew %%otherfile`  (Open another file in the same directory in new tab)
 "   NOTE: `%` represents the current file so have to use `%%`
 cnoremap %% <C-R>=expand('%:h').'/'<CR>
-"""
+""" Buffer System End
 
 
 

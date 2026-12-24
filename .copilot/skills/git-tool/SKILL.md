@@ -13,7 +13,7 @@ Git has many locations where it can have current code including staged, stashed,
     - Unstaged changes: `git diff`
     - Staged changes: `git diff --cached`
     - Branch commits: `git log HEAD..develop`
-    - Branch entire diff: `git diff HEAD..develop`
+    - Branch entire diff: `git diff HEAD...develop` # not the three dots, two includes incorrect changes if branch is not rebased
     - Show commits: `git show {commit_hash}`
 2. Uses the develop-branch skill.
 

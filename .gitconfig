@@ -60,6 +60,7 @@
     ; Cleanup
     rpo = remote prune origin
     odelete = push origin --delete
+    rmcached = rm --cached
 
     ; Stash
     stashboth = stash --include-untracked
@@ -68,7 +69,9 @@
     schunk = checkout -p stash@{0}
 
     ; Change History
-    altrebase = !git fetch && git rebase -i origin/develop
+    altre = !git fetch && git rebase -i origin/develop
+    altrebase = !git fetch && git rebase -i origin/development
+    devrebase = !git fetch && git rebase -i origin/development
     p1ere = !git fetch && git rebase -i origin/p1e-develop
     skre = !git fetch && git rebase -i origin/master
     spyre = !git fetch && git rebase -i origin/development

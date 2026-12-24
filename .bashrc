@@ -11,8 +11,9 @@
 source /home/christian/bin/settings/utils.sh
 
 #PS1='[\u@\h \W]\$ '
-
 #export PS1="\[\033[1;30m\][\u@\h \[\033[1;33m\]\$(parse_git_branch) \[\033[1;30m\]\[\033[0;32m\]\w\[\033[1;30m\]]\[\033[1;30m\]$\[\033[00m\] "
+
+export AWS_PROFILE=oerb
 
 # Show git branch in terminal
 parse_git_branch() {
@@ -80,10 +81,10 @@ if [ -x /usr/bin/dircolors ]; then
 fi
 
 # Aliases
-alias ..="cd ../../"
-alias ...="cd ../../../"
-alias ....="cd ../../../../"
-alias .....="cd ../../../../../"
+alias ..="cd .."
+alias ...="cd ../.."
+alias ....="cd ../../.."
+alias .....="cd ../../../.."
 
 # Warning: no longer able to pass arguments to cd using this method
 #alias cd=pushd > /dev/null # overwrite cd to use pushd instead, so that I can go back multiple directories
@@ -112,6 +113,25 @@ alias envbash="set"
 # Note: The sha for the private and public key will be the same.
 alias ssh_sha="ssh-keygen -lf ~/.ssh/id_rsa.pub"
 alias ssh_md5="ssh-keygen -E md5 -lf ~/.ssh/id_rsa.pub"
+alias ssh-pub-create="ssh-keygen -y -f ~/.ssh/id_rsa > ~/.ssh/id_rsa.pub"
+alias ssh-pub-gen='ssh-keygen -y -f'
+alias sha_test="ssh-keygen -lf"
+alias openpdf="xdg-open"
+
+alias cam="cheese"
+alias caminfo="udevadm info -a -n /dev/video1"
+
+alias opus="claude --model=claude-opus-5-5"
+
+ssh_fix() {
+    eval "$(ssh-agent -s)"
+    ssh-add ~/.ssh/id_rsa
+}
+ssh_fix_revain() {
+    eval "$(ssh-agent -s)"
+    ssh-add ~/.ssh/revainisdead_id_rsa
+}
+
 alias openpic="xdg-open"
 alias corner_drag_settings="ccsm"
 alias summitvpn="cd /home/christian/bin/cable_dev_files/chall-incyte_vpn && sudo openvpn --config sk-vpn.ovpn --auth-user-pass credentials"
@@ -122,17 +142,18 @@ alias gnome="gnome-extensions-app"
 alias showdir="tree -aL 1 --dirsfirst --noreport" # Show current directory structure, no report, only one level deep
 
 # Notes
-alias grepper="grep -v -e -r"
+alias grepper="grep -v -r -e" # usage: grepper PATTERN [dir]  (-e must come last: it takes the pattern)
 # -e: regex ('e'xpression)
 # -v: non-matching (in'v'erted)
 # -r: search dirs ('r'ecursive)
 #alias grepper_example="GREP_OPTIONS='-v' grep 'one' <<< printf 'line one\nline two\n'"
 alias tz_example="TZ='America/Chicago' date"
 alias tz_env_example="env TZ='America/Chicago' date"
-alias tz_export_example="export TZ='America/Chicago; date"
+alias tz_export_example="export TZ='America/Chicago'; date"
 # print new lines: use printf 'line one\n line two\n'
 
-alias dp="docker ps" # === alias dc="docker container ls"
+alias dp="docker ps"
+alias dc="docker compose"
 alias dcp="docker compose ps"
 alias di="docker images"
 alias dv="docker volume ls"
@@ -147,7 +168,7 @@ alias cleanlog="sudo sh -c 'truncate -s 0 /var/lib/docker/containers/*/*-json.lo
 # Container Consoles
 alias spybash="docker compose exec -u root api /bin/bash"
 alias spybash2="docker compose exec -u root falcon /bin/bash"
-alias curl_sk_in_docker="curl -H 'Authorization: Token b0fcada58afcdfe8b161d656433e065a8ddfe431' http://sk-web:8000/api/v3/contracts/"
+alias curl_sk_in_docker="curl -H 'Authorization: Token $SK_API_TOKEN' http://sk-web:8000/api/v3/contracts/"
 alias btbash="./script-docker/console -t web bash"
 
 vimm() {
@@ -184,6 +205,46 @@ dockerIdFromName() {
     echo Retrieved $IMAGE_ID \(using $SEARCH_TERM\)
 }
 
+
+# Browser for openmd (and other tools that read $BROWSER)
+export BROWSER=chromium
+
+# openmd FILE.md — render a Markdown file to HTML and open it in the browser.
+openmd() {
+  local src="${1:?usage: openmd FILE.md}"
+  [ -f "$src" ] || { echo "openmd: no such file: $src" >&2; return 1; }
+
+  local name dir out css
+  name="$(basename "$src" .md)"
+  # snap Chromium can't see /tmp or hidden dirs in $HOME, so use a plain folder in home
+  dir="$HOME/tmp/openmd"
+  mkdir -p "$dir"
+  out="$(mktemp "$dir/${name}-XXXXXX.html")"
+
+  css="$(mktemp /tmp/openmd-css-XXXXXX.html)"
+  cat > "$css" <<'EOF'
+<style>
+  body { max-width: 860px; margin: 2rem auto; padding: 0 1rem; font: 16px/1.6 system-ui, sans-serif; }
+  pre, code { background: #f4f3f0; font-family: ui-monospace, monospace; font-size: 0.9em; }
+  pre { padding: 0.8rem; overflow-x: auto; }
+  table { border-collapse: collapse; }
+  th, td { border: 1px solid #d3d5d6; padding: 0.3rem 0.6rem; text-align: left; vertical-align: top; }
+  blockquote { border-left: 3px solid #1b75bc; margin-left: 0; padding-left: 1rem; color: #51534a; }
+</style>
+EOF
+
+  if pandoc "$src" -s --self-contained \
+       --metadata pagetitle="$name" \
+       --resource-path="$(dirname "$src")" \
+       -H "$css" -o "$out"; then
+    rm -f "$css"
+    "${BROWSER:-xdg-open}" "$out" >/dev/null 2>&1 &
+  else
+    rm -f "$css"
+    return 1
+  fi
+}
+
 # Git
 alias gs="git status"
 alias gd="git diff"
@@ -194,6 +255,7 @@ alias gg="git grep -n"
 
 # Diagnostics
 alias ubuntu="lsb_release -a"
+alias kernel="uname -r"
 alias archs="dpkg --print-architecture"
 alias openVims="ps -aux | grep vim | sed /grep/d"
 alias devices="fwupdmgr get-devices --show-all-devices" # Bonus: `fwupdmgr update`
@@ -209,13 +271,17 @@ alias notes="cd /home/christian/bin/notes"
 alias settings="cd /home/christian/bin/settings"
 alias cl="cd /home/christian/bin/captains_log"
 alias crh="cd /home/christian/bin/christian-revain-hall"
+alias usbdrive="cd /media/christian/'Seagate Portable Drive'/Private"
+
+alias localai="cd ~/Models"
 
 # Billing Tab
 alias bt="cd ~/bin/summit-knowledge-integration/apex/" # billing tab
 alias btw="cd ~/bin/summit-knowledge-integration/apex/workspace/" # workspace
 alias btk="cd ~/bin/summit-knowledge-integration/apex/workspace/apps/knowledge/" # knowledge
 alias btl="cd ~/bin/summit-knowledge-integration/apex/workspace/layers/apex/" # layer
-alias btc="cd ~/bin/summit-knowledge-integration/apex/workspace/layers/apex/components/data/" # components
+alias btc="cd ~/bin/summit-knowledge-integration/apex/workspace/layers/apex/components/data/" # (layers -> "apex") components
+alias btkc="cd ~/bin/summit-knowledge-integration/apex/workspace/apps/knowledge/components/data" # (apps -> "knowledge") components
 alias btc2="cd ~/bin/summit-knowledge-integration/apex/workspace/layers/apex/composables/" # composables
 alias btp="cd ~/bin/summit-knowledge-integration/apex/workspace/apps/knowledge/pages/job/" # page
 alias btb="vim ~/bin/summit-knowledge-integration/server/utils/billing.py" # get_combined_charges_and_equipment
@@ -240,6 +306,10 @@ alias spy_api_restart="docker compose restart api"
 
 # aws
 alias ssh_crh="ssh -i ~/private/first-ec2-salt-master-keys.pem ubuntu@ec2-3-132-194-70.us-east-2.compute.amazonaws.com"
+
+# incyte aws
+alias awssso="aws configure sso"
+alias awslogin="aws sso login --profile oerb"
 
 # Cable Moving
 alias ski="cd /home/christian/bin/summit-knowledge-integration"
@@ -291,8 +361,10 @@ alias printct="cd /home/christian/bin/summit-knowledge-integration/server/ticket
 alias aifiles="vim ~/bin/summit-knowledge-integration/.github/copilot-instructions.md -o ~/bin/summit-knowledge-integration/AGENTS.md"
 alias co="cd ~/.copilot"
 
-#/home/christian/bin/summit-knowledge-integration/server/sk/tasks
-#/home/christian/bin/summit-knowledge-integration/client/src/core/save-button
+# Data Preservation Prototype
+alias dpp="cd /home/christian/bin/data-preservation-prototype"
+alias dpps="cd /home/christian/bin/data-preservation-prototype/frontend/src/"
+alias dppsc="vim ~/bin/data-preservation-prototype/migrations/committed/000001-initial-schema.sql"
 
 # Greater Than Paper
 alias gtp="cd /home/christian/bin/gtpaper-venv/gtpaper"
@@ -506,8 +578,11 @@ getpathrc() {
     # stderr append: &>>
     # stderr overwrite w/ terminal putput: 2>&1 | tee
 
-    find "$PWD" -name $1
-    find "$PWD" -name $1 >> ~/.bashrc
+    # Each match is appended as an f_array entry, ready to move into place
+    find "$PWD" -name "$1" | while IFS= read -r path; do
+        echo "$path"
+        printf 'f_array+=("%s")\n' "$path" >> ~/.bashrc
+    done
 
 }
 
@@ -617,6 +692,11 @@ set_razer_mouse_speed() {
 
 print_check_emoji() {
     printf '\xE2\x9C\x85\n'
+}
+
+gitfind() {
+    # search git history for references to string
+    git log -S $1 -p
 }
 
 #alias db="cd /mnt/dev/opt/cyberfire && auto -u postgres psql cyberfire"

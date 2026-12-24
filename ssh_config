@@ -17,3 +17,11 @@ Host gitlab.com
     Hostname gitlab.com
     IdentityFile ~/.ssh/chall-incyte_id_rsa
     IdentitiesOnly yes
+
+#ssh -i revainisdead_id_rsa ubuntu@ec2-3-132-194-70.us-east-2.compute.amazonaws.com
+Host aws-server
+    Hostname ec2-3-132-194-70.us-east-2.compute.amazonaws.com
+    User ubuntu
+    IdentityFile ~/.ssh/revainisdead_id_rsa
+    IdentitiesOnly yes
+
