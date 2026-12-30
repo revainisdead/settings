@@ -11,7 +11,7 @@ Christian's config files, carried between machines. Must live at `~/bin/settings
 
 ## Commands
 
-Run `make` to list them: `make diff` (home vs repo), `make install`, `make kitty` (only the kitty files, no downloads), `make wsl` (apt packages needed on WSL, asks for sudo), `make collect`, `make check` (syntax), `make test` (both scripts in a scratch home). `./init.sh <file>...` installs only the named files.
+Run `make` to list them: `make diff` (home vs repo), `make install`, `make kitty` (only the kitty files, no downloads), `make wsl` (apt packages needed on WSL, asks for sudo), `make remote` (point origin at the `github-revainisdead` ssh alias), `make collect`, `make check` (syntax), `make test` (both scripts in a scratch home). `./init.sh <file>...` installs only the named files.
 
 ## Install and collect
 

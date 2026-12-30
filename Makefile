@@ -2,7 +2,7 @@
 
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
-.PHONY: help diff install kitty wsl collect check test
+.PHONY: help diff install kitty wsl remote collect check test
 
 help: ## List commands
 	@grep -E '^[a-z]+:.*## ' Makefile | awk -F ':.*## ' '{printf "  make %-9s %s\n", $$1, $$2}'
@@ -18,6 +18,12 @@ kitty: ## Install only the kitty files, old ones kept as .bak
 
 wsl: ## Install the Ubuntu packages this config needs on WSL (asks for sudo)
 	./ubuntu/wsl_setup.sh
+
+# Syntax: git@<Host name in ~/.ssh/config>:<github user>/<repo>.git
+remote: ## Point origin at GitHub over ssh, as revainisdead (Host in ~/.ssh/config)
+	git remote set-url origin git@github-revainisdead:revainisdead/settings.git
+	git remote -v
+	git ls-remote --heads origin
 
 collect: ## Copy home -> repo, asks before replacing
 	./collect.sh

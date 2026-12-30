@@ -6,8 +6,8 @@ Host github.com
     IdentityFile ~/.ssh/chall-incyte_id_rsa
     IdentitiesOnly yes
 
-# Personal GitHub account:
-Host revainisdead.com
+# Personal GitHub account (two names for the same thing):
+Host github-revainisdead revainisdead.com
     Hostname github.com
     IdentityFile ~/.ssh/id_rsa
     IdentitiesOnly yes
