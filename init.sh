@@ -1,7 +1,10 @@
 #!/bin/bash
 
 # Move all relevant dot files from this folder to home ~/
-include=".bashrc .gitconfig .vimrc ssh_config claude_settings.json"
+include=".bashrc .gitconfig .vimrc ssh_config claude_settings.json kitty.conf"
+
+# Of those, replace these even if they already exist (the old file is kept as .bak)
+replace=".bashrc .vimrc kitty.conf"
 
 set -e
 pushd $(dirname $0) > /dev/null
@@ -40,20 +43,26 @@ do
         cecho "\tConverting claude_settings.json to ${newName} in ${destination}" yellow
     fi
 
+    # Special case for kitty.conf, lives in kitty's config folder
+    if [ $name == "kitty.conf" ]; then
+        destination=~/.config/kitty/     # with trailing slash
+        mkdir -p "$destination"
+    fi
+
     finalpath="${destination}${newName}"
 
     # Include does contain name (whole word, otherwise .git matches .gitconfig)
     if [[ " $include " == *" $name "* ]]; then
-        # If file is .bashrc, ubuntu inits this file, delete it first
-        if [ $name == ".bashrc" ]; then
-            cecho "\tDefault .bashrc removed."
-            rm -f "$finalpath"
+        # Move the existing file out of the way first, ubuntu inits .bashrc for example
+        if [[ " $replace " == *" $name "* ]] && [ -f "$finalpath" ]; then
+            cecho "\tExisting ${finalpath} moved to ${finalpath}.bak" yellow
+            mv --backup=numbered "$finalpath" "${finalpath}.bak"
         fi
 
         # Only copy over if file does not already exist
         if [ ! -f $finalpath ]; then
             cecho "Copying file ${name} to ${finalpath}" green
-            cp -r $name "$finalpath"
+            cp -r "$SCRIPT_PATH/$name" "$finalpath"
         else
             cecho "File already exists $finalpath" red
         fi
@@ -83,7 +92,7 @@ for dir in $include_dirs; do
 done
 
 # Vim plugins
-mkdir -p ~/.vim/autoload ~/.vim/bundle && curl -LSso ~/.vim/autoload/pathogen.vim https://tpo.pe/pathogen.vi
+mkdir -p ~/.vim/autoload ~/.vim/bundle && curl -fLSso ~/.vim/autoload/pathogen.vim https://tpo.pe/pathogen.vim
 
 # copilot cli install
 curl -fsSL https://gh.io/copilot-install | bash

@@ -7,6 +7,11 @@
 # If not running interactively, don't do anything
 [[ $- != *i* ]] && return
 
+# Machine-only values and secrets (SK_API_TOKEN, DPP_ADMIN_EMAIL), never collected into the repo
+[ -f ~/.bashrc_local ] && source ~/.bashrc_local
+
+set bell-style none
+
 # Includes
 source /home/christian/bin/settings/utils.sh
 
@@ -73,7 +78,7 @@ stty -ixon
 # enable color support of ls and also add handy aliases
 if [ -x /usr/bin/dircolors ]; then
     test -r ~/.dircolors && eval "$(dircolors -b ~/.dircolors)" || eval "$(dircolors -b)"
-    alias ls='ls --color=auto'
+    alias ls='ls --color=auto --hyperlink=auto'
     #alias dir='dir --color=auto'
     #alias vdir='vdir --color=auto'
 
@@ -274,6 +279,13 @@ alias notes="cd /home/christian/bin/notes"
 alias settings="cd /home/christian/bin/settings"
 alias cl="cd /home/christian/bin/captains_log"
 alias crh="cd /home/christian/bin/christian-revain-hall"
+alias bp="cd /home/christian/bin/christian-revain-hall"
+alias bpc="cd ~/bin/christian-revain-hall/client"
+alias bpcc="cd ~/bin/christian-revain-hall/client/src/components"
+alias bpl="cd ~/bin/christian-revain-hall/client/src/layouts"
+alias bps="cd ~/bin/christian-revain-hall/server"
+alias pkm="cd ~/bin/party-keybind-master"
+alias dppi="cd ~/bin/dpp-ideas"
 alias usbdrive="cd /media/christian/'Seagate Portable Drive'/Private"
 
 alias localai="cd ~/Models"
@@ -368,6 +380,8 @@ alias co="cd ~/.copilot"
 alias dpp="cd /home/christian/bin/data-preservation-prototype"
 alias dpps="cd /home/christian/bin/data-preservation-prototype/frontend/src/"
 alias dppsc="vim ~/bin/data-preservation-prototype/migrations/committed/000001-initial-schema.sql"
+# one-time link to set the local admin password (local dev only)
+alias dpp-admin-link='make -C /home/christian/bin/data-preservation-prototype admin-link NAME="Christian Hall" EMAIL="$DPP_ADMIN_EMAIL"'
 
 # Greater Than Paper
 alias gtp="cd /home/christian/bin/gtpaper-venv/gtpaper"

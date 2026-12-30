@@ -20,6 +20,7 @@ updateSettings() {
     cp ~/.gitconfig ~/bin/settings/
     cp ~/.ssh/config ~/bin/settings/ssh_config
     cp ~/.claude/settings.json ~/bin/settings/claude_settings.json
+    cp ~/.config/kitty/kitty.conf ~/bin/settings/
 
     # Other files included by default in .coplilot, just grab agents
     createDirIfDoesNotExist ~/bin/settings/.copilot/agents

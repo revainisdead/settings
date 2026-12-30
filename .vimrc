@@ -4,6 +4,9 @@ else
     " for Windows
 endif
 
+" Ubuntu in Windows Linux Subsystem Change
+"set clipboard+=unnamedplus
+
 " Statusline
 set laststatus=2            " Show statusline always (default: only show when two files are open in the buffer)
 set statusline=%f           " Show file name
@@ -229,6 +232,7 @@ map <leader>date :put =strftime('%m/%d/%Y')<CR>
 let g:copilot_enabled = 0
 let g:loaded_copilot = 1
 
+" [start] :Copilot setup
 function! ToggleCopilot()
   if g:copilot_enabled
     let g:copilot_enabled = 0
