@@ -107,7 +107,7 @@ alias shots="kazam --area"
 alias gif="peek"
 
 # Tools
-alias ls="ls --color=auto --group-directories-first"
+alias ls="ls --color=auto --group-directories-first --hyperlink=auto"
 alias lsswp="ls .*.swp"
 alias lsdate="ls -tra" # t: list by date, a: show hidden, r: latest date first (reverse)
 alias unzipper="tar -zxf"
@@ -128,8 +128,6 @@ alias openpdf="xdg-open"
 
 alias cam="cheese"
 alias caminfo="udevadm info -a -n /dev/video1"
-
-alias opus="claude --model=claude-opus-5-5"
 
 ssh_fix() {
     eval "$(ssh-agent -s)"
@@ -215,7 +213,12 @@ dockerIdFromName() {
 
 
 # Browser for openmd (and other tools that read $BROWSER)
-export BROWSER=chromium
+# On WSL without chromium, wslview (package wslu) opens the Windows browser
+if command -v chromium > /dev/null; then
+    export BROWSER=chromium
+else
+    export BROWSER=wslview
+fi
 
 # openmd FILE.md — render a Markdown file to HTML and open it in the browser.
 openmd() {
@@ -269,12 +272,20 @@ alias openVims="ps -aux | grep vim | sed /grep/d"
 alias devices="fwupdmgr get-devices --show-all-devices" # Bonus: `fwupdmgr update`
 alias myfs="df -h"
 
+# WSL
+alias winc="cd /mnt/c"
+alias windown="cd /mnt/c/Users/chris/Downloads"
+alias kitty="kitty --detach"
+alias kittyconf="vim ~/.config/kitty/kitty.conf"
+
+# AI
+alias claudeopus="claude --model=claude-opus-5-6"
+
 # Moving
+alias bin="cd /home/christian/bin"
 alias down="cd ~/Downloads"
 alias priv="cd /home/christian/private"
 alias snips="cd /home/christian/Pictures/snippets"
-
-alias bin="cd /home/christian/bin"
 alias notes="cd /home/christian/bin/notes"
 alias settings="cd /home/christian/bin/settings"
 alias cl="cd /home/christian/bin/captains_log"
@@ -287,7 +298,6 @@ alias bps="cd ~/bin/christian-revain-hall/server"
 alias pkm="cd ~/bin/party-keybind-master"
 alias dppi="cd ~/bin/dpp-ideas"
 alias usbdrive="cd /media/christian/'Seagate Portable Drive'/Private"
-
 alias localai="cd ~/Models"
 
 # Billing Tab

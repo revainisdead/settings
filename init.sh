@@ -1,10 +1,22 @@
 #!/bin/bash
 
 # Move all relevant dot files from this folder to home ~/
-include=".bashrc .gitconfig .vimrc ssh_config claude_settings.json kitty.conf"
+include=".bashrc .gitconfig .vimrc ssh_config claude_settings.json kitty.conf kitty_open_actions.conf"
 
 # Of those, replace these even if they already exist (the old file is kept as .bak)
-replace=".bashrc .vimrc kitty.conf"
+replace=".bashrc .vimrc kitty.conf kitty_open_actions.conf"
+
+# Optional: name files to install only those, and skip the downloads below
+# ex. `./init.sh kitty.conf`
+for name in "$@"; do
+    if [[ " $include " != *" $name "* ]]; then
+        echo "Unknown file: $name (choose from: $include)" >&2
+        exit 1
+    fi
+done
+if [ $# -gt 0 ]; then
+    include="$*"
+fi
 
 set -e
 pushd $(dirname $0) > /dev/null
@@ -29,6 +41,7 @@ do
     if [ $name == "ssh_config" ]; then
         destination=~/.ssh/     # with trailing slash
         newName="config"
+        mkdir -p -m 700 "$destination"
 
         # Enable interpretation of backslash escapes using `echo -e`
         cecho "\tConverting ssh_config to ${newName} in ${destination}" yellow
@@ -46,6 +59,13 @@ do
     # Special case for kitty.conf, lives in kitty's config folder
     if [ $name == "kitty.conf" ]; then
         destination=~/.config/kitty/     # with trailing slash
+        mkdir -p "$destination"
+    fi
+
+    # Special case for kitty_open_actions.conf, the name kitty looks for is open-actions.conf
+    if [ $name == "kitty_open_actions.conf" ]; then
+        destination=~/.config/kitty/     # with trailing slash
+        newName="open-actions.conf"
         mkdir -p "$destination"
     fi
 
@@ -69,6 +89,10 @@ do
     fi
 done
 
+# Only specific files were asked for, done
+if [ $# -gt 0 ]; then
+    exit 0
+fi
 
 include_dirs=".copilot"
 
@@ -112,6 +136,12 @@ curl -fsSL https://gh.io/copilot-install | bash
 
 
 install_coc() {
+    # Already installed, cloning again would fail
+    if [ -d ~/.vim/bundle/coc.nvim ]; then
+        cecho "Directory already exists ~/.vim/bundle/coc.nvim" red
+        return
+    fi
+
     # Vim plugin installation
     pushd ~/.vim/bundle/
 
@@ -126,3 +156,8 @@ install_coc() {
     popd
 }
 install_coc
+
+# WSL needs a few apt packages too, not run from here because it needs sudo
+if grep -qi microsoft /proc/sys/kernel/osrelease; then
+    cecho "On WSL: run \`make wsl\` to install the packages this config needs" yellow
+fi

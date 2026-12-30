@@ -1,4 +1,7 @@
 {
+  "env": {
+    "CLAUDE_CODE_IMAGE_THUMBNAILS": "1"
+  },
   "model": "opus",
   "modelSettings": {
     "claude-opus-4-8": {

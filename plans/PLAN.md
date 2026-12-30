@@ -10,8 +10,10 @@ across machines. The flow is always the same three steps:
    the tool expects (`init.sh`).
 
 `collect.sh` pulls *from* the home directory *into* the repo. `init.sh` pushes
-*from* the repo back *out* to the home directory, and only writes a file that
-isn't already there (so it never clobbers local edits).
+*from* the repo back *out* to the home directory. Files in its `replace` list
+(`.bashrc`, `.vimrc`, `kitty.conf`, `kitty_open_actions.conf`) replace the home copy, which is kept as `.bak`;
+any other file is only written if it isn't already there.
+`collect.sh` shows a diff and asks before replacing a repo file that differs.
 
 ## Naming convention
 
@@ -23,6 +25,8 @@ their real target path on install:
 | `~/.bashrc`              | `.bashrc`               | `~/.bashrc`                |
 | `~/.ssh/config`          | `ssh_config`            | `~/.ssh/config`            |
 | `~/.claude/settings.json`| `claude_settings.json`  | `~/.claude/settings.json`  |
+| `~/.config/kitty/kitty.conf` | `kitty.conf`        | `~/.config/kitty/kitty.conf` |
+| `~/.config/kitty/open-actions.conf` | `kitty_open_actions.conf` | `~/.config/kitty/open-actions.conf` |
 
 A file that already sits at the repo root (like `.bashrc`) needs no remapping.
 A file whose target is a subdirectory gets a flattened repo name plus a
@@ -39,12 +43,13 @@ filename is `<target name>`:
 2. **collect.sh** — add a copy line inside `updateSettings()`:
 
    ```sh
-   cp <source path> ~/bin/settings/<repo name>
+   collectFile <source path> $repo/<repo name>
    ```
 
 3. **init.sh** — make the installer aware of the file:
 
    - Add `<repo name>` to the space-separated `include` list near the top.
+     Add it to `replace` too if install should overwrite an existing home copy.
    - If the target isn't the repo root, add a special-case block (mirror the
      existing `ssh_config` / `claude_settings.json` blocks) before `finalpath` is built:
 
@@ -70,10 +75,11 @@ filename is `<target name>`:
 
 ## Secrets
 
-`init.sh` and `collect.sh` move files verbatim. Before committing, check the
+`init.sh` and `collect.sh` move files verbatim, except that `collect.sh` swaps
+hardcoded `Token <40 hex>` values in `.bashrc` for `$SK_API_TOKEN`. Before committing, check the
 file for real credentials (tokens, passwords, private keys). Endpoints, IDs,
 and non-secret settings are fine; anything sensitive should be gitignored or
 kept out of the repo.
 
-`aws_config` and `tt_config.json` are kept in this folder for local use only: they are
-gitignored, and `collect.sh` / `init.sh` do not copy them.
+`aws_config` and `tt_config.json` are for local use only: never commit them. They are
+not gitignored (they show as untracked on purpose), and `collect.sh` / `init.sh` do not copy them.
