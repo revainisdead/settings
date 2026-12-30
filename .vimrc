@@ -223,8 +223,11 @@ map <leader>date :put =strftime('%m/%d/%Y')<CR>
 
 
 """ Copilot Settings
-" Toggle GitHub Copilot
-let g:copilot_enabled = 1
+" Toggle GitHub Copilot, off by default.
+" The plugin starts its language server when vim opens even if disabled, so
+" mark it as already loaded here, and really load it on the first toggle.
+let g:copilot_enabled = 0
+let g:loaded_copilot = 1
 
 function! ToggleCopilot()
   if g:copilot_enabled
@@ -232,6 +235,11 @@ function! ToggleCopilot()
     Copilot disable
     echo "GitHub Copilot disabled"
   else
+    if !exists(':Copilot')
+      unlet! g:loaded_copilot
+      runtime plugin/copilot.vim
+      call copilot#Init()
+    endif
     let g:copilot_enabled = 1
     Copilot enable
     echo "GitHub Copilot enabled"
