@@ -18,6 +18,9 @@ An OS window holds tabs, and a tab holds kitty windows (the splits).
 | Alt-Up / Alt-Down / Alt-Left / Alt-Right | resize: move the bar next to the window that way |
 | Alt-R | resize mode (follow the on-screen keys, Esc to leave) |
 
+The current window has a green box and bright text, the others have a grey box and faded text
+(`draw_minimal_borders` and `inactive_text_alpha` in `kitty.conf`).
+
 ## Layouts
 
 | Key | Action |
