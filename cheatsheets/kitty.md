@@ -15,12 +15,14 @@ An OS window holds tabs, and a tab holds kitty windows (the splits).
 | Alt-F7 | pick a window by number |
 | Alt-F8 | swap with another window |
 | Alt-` | move window to the top |
+| Alt-Up / Alt-Down / Alt-Left / Alt-Right | resize: move the bar next to the window that way |
 | Alt-R | resize mode (follow the on-screen keys, Esc to leave) |
 
 ## Layouts
 
 | Key | Action |
 |---|---|
+| Alt-M | maximize the current window, again to show them all |
 | Alt-L | next layout |
 
 They cycle in this order, starting with fat:
@@ -31,7 +33,7 @@ They cycle in this order, starting with fat:
 | grid | even grid |
 | horizontal | all side by side |
 | splits | free-form splits |
-| stack | one window at a time, full size (use it to zoom) |
+| stack | one window at a time, full size (Alt-M toggles it) |
 | tall | one tall window on the left, the rest stacked on the right |
 | vertical | all stacked top to bottom |
 
@@ -42,8 +44,8 @@ They cycle in this order, starting with fat:
 | Alt-T, Alt-N | new tab |
 | Alt-Q | close tab |
 | Alt-1 ... Alt-9, Alt-0 | go to tab 1 to 10 |
-| Ctrl-Alt-J, Alt-Right, Ctrl-Tab | next tab |
-| Ctrl-Alt-K, Alt-Left, Ctrl-Shift-Tab | previous tab |
+| Ctrl-Alt-J, Ctrl-Tab | next tab |
+| Ctrl-Alt-K, Ctrl-Shift-Tab | previous tab |
 | Alt-. / Alt-, | move tab forward / backward |
 | Alt-Shift-T | rename tab |
 
@@ -54,7 +56,6 @@ They cycle in this order, starting with fat:
 | select text | copies it (Shift-drag inside vim) |
 | Shift-Insert, middle-click, Alt-V | paste |
 | Alt-C | copy |
-| Alt-Up / Alt-Down | scroll one line |
 | Alt-PageUp / Alt-PageDown | scroll one page |
 | Alt-Home / Alt-End | scroll to top / bottom |
 | Alt-Z / Alt-X | jump to previous / next prompt |
@@ -81,7 +82,7 @@ They cycle in this order, starting with fat:
 | Alt-F11 | toggle fullscreen |
 | Alt-F1 | kitty docs |
 
-To change a key: edit `kitty.conf` in this repo, run `make kitty`, then press Alt-F5.
+To change a key: edit `kitty.conf` in this repo, run `make dev` (it reloads kitty for you).
 
 ## Left alone for the terminal
 

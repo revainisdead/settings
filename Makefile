@@ -2,10 +2,13 @@
 
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
-.PHONY: help diff install kitty wsl remote collect check test
+.PHONY: help dev diff install kitty wsl remote collect check test
 
 help: ## List commands
 	@grep -E '^[a-z]+:.*## ' Makefile | awk -F ':.*## ' '{printf "  make %-9s %s\n", $$1, $$2}'
+
+dev: ## Quick build after an edit: install .bashrc/.vimrc/kitty files, reload kitty (no downloads)
+	./init.sh .bashrc .vimrc kitty.conf kitty_open_actions.conf
 
 diff: ## Show differences: - home, + repo (changes nothing)
 	@while read -r home repo; do diff -ru "$$HOME/$$home" "$$repo" || true; done <<< "$$PAIRS"
@@ -13,7 +16,7 @@ diff: ## Show differences: - home, + repo (changes nothing)
 install: ## Install repo -> home, old .bashrc/.vimrc/kitty.conf kept as .bak
 	./init.sh
 
-kitty: ## Install only the kitty files, old ones kept as .bak
+kitty: ## Install only the kitty files and reload kitty, old ones kept as .bak
 	./init.sh kitty.conf kitty_open_actions.conf
 
 wsl: ## Install the Ubuntu packages this config needs on WSL (asks for sudo)

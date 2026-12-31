@@ -92,6 +92,11 @@ do
     fi
 done
 
+# Open kitty windows use the new config right away, no alt+f5 needed
+if [[ " $include " == *" kitty"* ]]; then
+    "$SCRIPT_PATH/scripts/reload_kitty.sh"
+fi
+
 # copilot cli install, only when asked for
 if [ $copilot == yes ]; then
     curl -fsSL https://gh.io/copilot-install | bash

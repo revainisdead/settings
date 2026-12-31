@@ -1,7 +1,8 @@
 #!/bin/bash
 
 # Test init.sh and collect.sh in a scratch home. Never touches the real home,
-# and curl/git/npm are replaced with stubs so nothing is downloaded.
+# and curl/git/npm are replaced with stubs so nothing is downloaded. pgrep is a stub
+# too, so open kitty windows are not reloaded.
 
 REPO=$(cd "$(dirname "$0")/.." && pwd -P)
 TMP=$(mktemp -d)
@@ -9,7 +10,7 @@ trap 'rm -rf "$TMP"' EXIT
 FAILED=0
 
 mkdir -p "$TMP/stub"
-for cmd in curl git npm; do
+for cmd in curl git npm pgrep; do
     printf '#!/bin/bash\necho "%s $*" >> "%s"\n[ %s = git ] && mkdir -p coc.nvim\nexit 0\n' $cmd "$TMP/calls" $cmd > "$TMP/stub/$cmd"
     chmod +x "$TMP/stub/$cmd"
 done
@@ -24,7 +25,8 @@ run() { HOME="$H" PATH="$TMP/stub:$PATH" bash "$S/$1" "${@:2}" > "$TMP/log" 2>&1
 check() {
     if "${@:2}"; then echo "PASS $1"; else echo "FAIL $1"; FAILED=1; fi
 }
-gotCopilot() { grep -q "copilot-install" "$TMP/calls"; }
+gotCopilot() { grep -qs "copilot-install" "$TMP/calls"; }
+lookedForKitty() { grep -qs "^pgrep .*kitty" "$TMP/calls"; }
 hasToken() { grep -qE 'Token [0-9a-f]{40}' "$1"; }
 not() { ! "$@"; }
 
@@ -48,7 +50,11 @@ check "collect redacts tokens" not hasToken "$S/.bashrc"
 check "collect leaves home alone" cmp -s "$TMP/bashrc" "$H/.bashrc"
 
 cp "$REPO/.bashrc" "$REPO/.gitconfig" "$REPO/kitty.conf" "$S/"
+rm "$TMP/calls"
+check "install only gitconfig" run init.sh .gitconfig
+check "no kitty reload without a kitty file" not lookedForKitty
 check "install only kitty" run init.sh kitty.conf
+check "kitty reloaded" lookedForKitty
 check "kitty replaced" cmp -s "$REPO/kitty.conf" "$H/.config/kitty/kitty.conf"
 check "old kitty kept" grep -q "local kitty" "$H/.config/kitty/kitty.conf.bak"
 check "bashrc not touched" cmp -s "$TMP/bashrc" "$H/.bashrc"
