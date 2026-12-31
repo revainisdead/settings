@@ -275,7 +275,7 @@ alias myfs="df -h"
 # WSL
 alias winc="cd /mnt/c"
 alias windown="cd /mnt/c/Users/chris/Downloads"
-alias kitty="kitty --detach"
+alias kittyd="kitty --detach"
 alias kittyconf="vim ~/.config/kitty/kitty.conf"
 
 # AI

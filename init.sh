@@ -6,16 +6,24 @@ include=".bashrc .gitconfig .vimrc ssh_config claude_settings.json kitty.conf ki
 # Of those, replace these even if they already exist (the old file is kept as .bak)
 replace=".bashrc .vimrc kitty.conf kitty_open_actions.conf"
 
+# Optional: --copilot also installs the GitHub Copilot CLI (not done by default)
 # Optional: name files to install only those, and skip the downloads below
 # ex. `./init.sh kitty.conf`
+copilot=no
+names=()
 for name in "$@"; do
+    if [ "$name" == "--copilot" ]; then
+        copilot=yes
+        continue
+    fi
     if [[ " $include " != *" $name "* ]]; then
         echo "Unknown file: $name (choose from: $include)" >&2
         exit 1
     fi
+    names+=("$name")
 done
-if [ $# -gt 0 ]; then
-    include="$*"
+if [ ${#names[@]} -gt 0 ]; then
+    include="${names[*]}"
 fi
 
 set -e
@@ -42,9 +50,6 @@ do
         destination=~/.ssh/     # with trailing slash
         newName="config"
         mkdir -p -m 700 "$destination"
-
-        # Enable interpretation of backslash escapes using `echo -e`
-        cecho "\tConverting ssh_config to ${newName} in ${destination}" yellow
     fi
 
     # Special case for moving claude_settings.json to a different target name: settings.json
@@ -52,8 +57,6 @@ do
         destination=~/.claude/     # with trailing slash
         newName="settings.json"
         mkdir -p "$destination"
-
-        cecho "\tConverting claude_settings.json to ${newName} in ${destination}" yellow
     fi
 
     # Special case for kitty.conf, lives in kitty's config folder
@@ -73,24 +76,29 @@ do
 
     # Include does contain name (whole word, otherwise .git matches .gitconfig)
     if [[ " $include " == *" $name "* ]]; then
-        # Move the existing file out of the way first, ubuntu inits .bashrc for example
-        if [[ " $replace " == *" $name "* ]] && [ -f "$finalpath" ]; then
-            cecho "\tExisting ${finalpath} moved to ${finalpath}.bak" yellow
+        if [ ! -f "$finalpath" ]; then
+            cp "$SCRIPT_PATH/$name" "$finalpath"
+            cecho "Installed:  ${finalpath}" green
+        elif cmp -s "$SCRIPT_PATH/$name" "$finalpath"; then
+            cecho "Unchanged:  ${finalpath}" normal
+        elif [[ " $replace " == *" $name "* ]]; then
+            # Move the existing file out of the way first, ubuntu inits .bashrc for example
             mv --backup=numbered "$finalpath" "${finalpath}.bak"
-        fi
-
-        # Only copy over if file does not already exist
-        if [ ! -f $finalpath ]; then
-            cecho "Copying file ${name} to ${finalpath}" green
-            cp -r "$SCRIPT_PATH/$name" "$finalpath"
+            cp "$SCRIPT_PATH/$name" "$finalpath"
+            cecho "Updated:    ${finalpath} (old one saved as ${newName}.bak)" green
         else
-            cecho "File already exists $finalpath" red
+            cecho "Kept yours: ${finalpath} (differs from the repo, see \`make diff\`)" yellow
         fi
     fi
 done
 
+# copilot cli install, only when asked for
+if [ $copilot == yes ]; then
+    curl -fsSL https://gh.io/copilot-install | bash
+fi
+
 # Only specific files were asked for, done
-if [ $# -gt 0 ]; then
+if [ ${#names[@]} -gt 0 ]; then
     exit 0
 fi
 
@@ -107,20 +115,16 @@ for dir in $include_dirs; do
     if [ -d $SCRIPT_PATH/$dir ]; then
         # Only copy over if dir does not already exist
         if [ ! -d $finalpath ]; then
-            cecho "Copying directory ${name} to ${finalpath}" green
             cp -r $SCRIPT_PATH/$dir "$finalpath"
+            cecho "Installed:  ${finalpath}" green
         else
-            cecho "Directory already exists $finalpath" red
+            cecho "Kept yours: ${finalpath} (existing folders are never changed)" yellow
         fi
     fi
 done
 
 # Vim plugins
 mkdir -p ~/.vim/autoload ~/.vim/bundle && curl -fLSso ~/.vim/autoload/pathogen.vim https://tpo.pe/pathogen.vim
-
-# copilot cli install
-curl -fsSL https://gh.io/copilot-install | bash
-
 
 
 # TODO Doesn't work even when non-interactive exit is removed.
@@ -138,7 +142,7 @@ curl -fsSL https://gh.io/copilot-install | bash
 install_coc() {
     # Already installed, cloning again would fail
     if [ -d ~/.vim/bundle/coc.nvim ]; then
-        cecho "Directory already exists ~/.vim/bundle/coc.nvim" red
+        cecho "Unchanged:  ~/.vim/bundle/coc.nvim (already installed)" normal
         return
     fi
 

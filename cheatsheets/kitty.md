@@ -16,7 +16,6 @@ An OS window holds tabs, and a tab holds kitty windows (the splits).
 | Alt-F8 | swap with another window |
 | Alt-` | move window to the top |
 | Alt-R | resize mode (follow the on-screen keys, Esc to leave) |
-| Alt-N | new OS window |
 
 ## Layouts
 
@@ -40,7 +39,7 @@ They cycle in this order, starting with fat:
 
 | Key | Action |
 |---|---|
-| Alt-T | new tab |
+| Alt-T, Alt-N | new tab |
 | Alt-Q | close tab |
 | Alt-1 ... Alt-9, Alt-0 | go to tab 1 to 10 |
 | Ctrl-Alt-J, Alt-Right, Ctrl-Tab | next tab |

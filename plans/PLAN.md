@@ -58,7 +58,6 @@ filename is `<target name>`:
          destination=<target dir>/     # trailing slash
          newName="<target name>"
          mkdir -p "$destination"
-         cecho "\tConverting <repo name> to ${newName} in ${destination}" yellow
      fi
      ```
 
